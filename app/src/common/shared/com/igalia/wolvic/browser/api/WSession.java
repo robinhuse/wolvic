@@ -2508,6 +2508,14 @@ public interface WSession {
     @AnyThread
     void setFocused(final boolean focused);
 
+    /**
+     * Sets a JavaScript snippet to be evaluated in the page's main world every
+     * time the primary frame finishes loading. Used by the Chromium backend to
+     * replicate the auto-immersive content script that the Gecko backend ships
+     * as a web extension. Pass {@code null} to clear.
+     */
+    @AnyThread
+    default void setPostLoadJsContentScript(final @Nullable String script) {}
 
     /**
      * Opens the session.

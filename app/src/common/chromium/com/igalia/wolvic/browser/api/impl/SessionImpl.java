@@ -57,6 +57,7 @@ public class SessionImpl implements WSession, DownloadManagerBridge.Delegate {
     private ReadyCallback mReadyCallback = new ReadyCallback();
     private UrlUtilsVisitor mUrlUtilsVisitor;
     private WSession.GetSessionFinderCallback mGetSessionFinderCallback;
+    private @Nullable String mPostLoadScript;
 
     private void createSessionFinderIfNeeded() {
         if (mSessionFinder != null)
@@ -144,6 +145,16 @@ public class SessionImpl implements WSession, DownloadManagerBridge.Delegate {
             return;
         assert mTab.getActiveWebContents() != null;
         mTab.getActiveWebContents().setFocus(focused);
+    }
+
+    @Override
+    public void setPostLoadJsContentScript(@Nullable String script) {
+        mPostLoadScript = script;
+    }
+
+    @Nullable
+    public String getPostLoadJsContentScript() {
+        return mPostLoadScript;
     }
 
     @Override

@@ -48,6 +48,7 @@ import java.io.File;
 import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.Reader;
 import java.io.Writer;
 import java.lang.reflect.Type;
@@ -1593,6 +1594,14 @@ public void selectTab(@NonNull Session aTab) {
 
         mFocusedWindow.setKioskMode(true);
 
+        // Chromium backend cannot install the auto-immersive web extension yet,
+        // so route the same content script in directly. The Gecko extension
+        // install below is a no-op on Chromium.
+        String inlineScript = loadImmersiveContentScript();
+        if (inlineScript != null && session.getWSession() != null) {
+            session.getWSession().setPostLoadJsContentScript(inlineScript);
+        }
+
         SessionStore.get().getWebExtensionRuntime().installBuiltInWebExtension(
                 IMMERSIVE_EXTENSION_ID,
                 IMMERSIVE_EXTENSION_URL,
@@ -1603,9 +1612,31 @@ public void selectTab(@NonNull Session aTab) {
                 },
                 (throwable) -> {
                     Log.e(LOGTAG, "Error installing the " + IMMERSIVE_EXTENSION_ID + " from " + IMMERSIVE_EXTENSION_URL + " Web Extension: " + throwable.getLocalizedMessage());
+                    setFirstPaint(mFocusedWindow, session);
+                    mFocusedWindow.setSession(session, WindowWidget.DEACTIVATE_CURRENT_SESSION);
                     return null;
                 }
         );
+    }
+
+    private static volatile String sImmersiveContentScript;
+
+    @Nullable
+    private String loadImmersiveContentScript() {
+        String cached = sImmersiveContentScript;
+        if (cached != null) return cached;
+        try (InputStream is = mContext.getAssets().open("extensions/wolvic_launchimmersive/content.js");
+             java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream()) {
+            byte[] buf = new byte[8192];
+            int n;
+            while ((n = is.read(buf)) > 0) out.write(buf, 0, n);
+            cached = out.toString("UTF-8");
+            sImmersiveContentScript = cached;
+            return cached;
+        } catch (java.io.IOException e) {
+            Log.e(LOGTAG, "Failed to read launchimmersive content.js: " + e.getMessage());
+            return null;
+        }
     }
 
     public void addTab(@NonNull WindowWidget targetWindow, @Nullable String aUri) {

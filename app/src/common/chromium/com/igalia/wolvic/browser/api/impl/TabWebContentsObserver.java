@@ -121,6 +121,14 @@ public class TabWebContentsObserver extends WebContentsObserver {
             delegate.onPageStop(mSession, true);
         }
         dispatchCanGoBackOrForward();
+
+        if (isKnownValid) {
+            String postLoadScript = mSession.getPostLoadJsContentScript();
+            WebContents wc = mTab.getActiveWebContents();
+            if (postLoadScript != null && wc != null) {
+                wc.evaluateJavaScript(postLoadScript, null);
+            }
+        }
     }
 
     @Override
