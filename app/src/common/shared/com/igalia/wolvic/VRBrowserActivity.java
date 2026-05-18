@@ -892,6 +892,24 @@ public class VRBrowserActivity extends PlatformActivity implements WidgetManager
             }
         }
 
+        // Kiosk fallback: when the app is launched from the home screen with
+        // no explicit URI in the intent, fall back to the build-time KIOSK_URL
+        // (configured via user.properties: kiosk.url / kiosk.targetElementXPath).
+        if (targetUri == null && !BuildConfig.KIOSK_URL.isEmpty()) {
+            targetUri = Uri.parse(BuildConfig.KIOSK_URL);
+            openInKioskMode = true;
+            mHideWebXRIntersitial = true;
+            setWebXRIntersitialState(WEBXR_INTERSTITIAL_HIDDEN);
+            if (!BuildConfig.KIOSK_TARGET_ELEMENT_XPATH.isEmpty()) {
+                mImmersiveTargetElementXPath = BuildConfig.KIOSK_TARGET_ELEMENT_XPATH;
+                if (!BuildConfig.KIOSK_PARENT_ELEMENT_XPATH.isEmpty()) {
+                    mImmersiveParentElementXPath = BuildConfig.KIOSK_PARENT_ELEMENT_XPATH;
+                }
+                mLaunchImmersive = true;
+            }
+            Log.d(LOGTAG, "Kiosk mode: opening " + targetUri + " (immersive=" + mLaunchImmersive + ")");
+        }
+
         // If there is a target URI we open it
         if (targetUri != null && !targetUri.toString().isEmpty()) {
             Log.d(LOGTAG, "Loading URI from intent: " + targetUri);

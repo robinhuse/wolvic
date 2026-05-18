@@ -58,6 +58,27 @@ def getHVRAppId = { ->
     return ""
 }
 
+def getKioskUrl = { ->
+    if (gradle.hasProperty("userProperties.kiosk.url")) {
+        return gradle."userProperties.kiosk.url"
+    }
+    return ""
+}
+
+def getKioskTargetXPath = { ->
+    if (gradle.hasProperty("userProperties.kiosk.targetElementXPath")) {
+        return gradle."userProperties.kiosk.targetElementXPath"
+    }
+    return ""
+}
+
+def getKioskParentXPath = { ->
+    if (gradle.hasProperty("userProperties.kiosk.parentElementXPath")) {
+        return gradle."userProperties.kiosk.parentElementXPath"
+    }
+    return ""
+}
+
 def getHVRApiKey = { ->
     def jsonFile = file('agconnect-services.json')
 
@@ -121,6 +142,9 @@ android {
         buildConfigField 'String', 'ANNOUNCEMENTS_ENDPOINT', '"https://igalia.github.io/wolvic/announcements.json"'
         buildConfigField 'String', 'EXPERIENCES_ENDPOINT', '"https://igalia.github.io/wolvic/experiences.json"'
         buildConfigField 'String', 'HEYVR_ENDPOINT', '"https://api.heyvr.io/v1/public/global/feed/featured?limit=50"'
+        buildConfigField "String", "KIOSK_URL", "\"${getKioskUrl()}\""
+        buildConfigField "String", "KIOSK_TARGET_ELEMENT_XPATH", "\"${getKioskTargetXPath()}\""
+        buildConfigField "String", "KIOSK_PARENT_ELEMENT_XPATH", "\"${getKioskParentXPath()}\""
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         resValue 'string', 'app_name', 'Wolvic'
